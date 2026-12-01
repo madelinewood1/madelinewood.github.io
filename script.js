@@ -1,16 +1,54 @@
 // ======================================
+// PHOTO LOADING
+// ======================================
+
+const profilePhoto = document.getElementById("profile-photo");
+const photoError = document.getElementById("photo-error");
+
+if (profilePhoto && photoError) {
+
+    profilePhoto.addEventListener("error", () => {
+
+        console.error(
+            "Profile photo could not be loaded:",
+            profilePhoto.src
+        );
+
+        photoError.hidden = false;
+
+    });
+
+    profilePhoto.addEventListener("load", () => {
+
+        photoError.hidden = true;
+
+    });
+
+    // Handle images that failed before this script ran
+    if (profilePhoto.complete && profilePhoto.naturalWidth === 0) {
+
+        photoError.hidden = false;
+
+    }
+}
+
+
+// ======================================
 // SCROLL ANIMATIONS
 // ======================================
 
 const revealElements = document.querySelectorAll(".reveal");
 
-if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+).matches;
 
-    revealElements.forEach((element) => {
-        element.classList.add("visible");
-    });
+if (
+    !reducedMotion &&
+    "IntersectionObserver" in window
+) {
 
-} else if ("IntersectionObserver" in window) {
+    document.documentElement.classList.add("js-enabled");
 
     const observer = new IntersectionObserver(
         (entries) => {
@@ -34,13 +72,9 @@ if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     );
 
     revealElements.forEach((element) => {
+
         observer.observe(element);
-    });
 
-} else {
-
-    revealElements.forEach((element) => {
-        element.classList.add("visible");
     });
 
 }
@@ -50,29 +84,61 @@ if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
 // EXPERIENCE CARD INTERACTIONS
 // ======================================
 
-document.querySelectorAll(".experience-card").forEach((card) => {
+if (!reducedMotion) {
 
-    card.addEventListener("mouseenter", () => {
-        card.style.transform = "translateX(5px)";
+    document.querySelectorAll(".experience-card").forEach((card) => {
+
+        card.addEventListener("mouseenter", () => {
+
+            card.style.transform = "translateX(5px)";
+
+        });
+
+        card.addEventListener("mouseleave", () => {
+
+            card.style.transform = "translateX(0)";
+
+        });
+
     });
 
-    card.addEventListener("mouseleave", () => {
-        card.style.transform = "translateX(0)";
+}
+
+
+// ======================================
+// SOCIAL MEDIA LINKS
+// ======================================
+
+// The links work directly through HTML.
+// JavaScript is not required to open them.
+
+const socialLinks = document.querySelectorAll(".social-link");
+
+socialLinks.forEach((link) => {
+
+    link.addEventListener("click", () => {
+
+        console.log("Opening:", link.href);
+
     });
 
 });
 
 
 // ======================================
-// NAVIGATION LINK INTERACTIONS
+// NAVIGATION
 // ======================================
 
-document.querySelectorAll('.nav-links a').forEach((link) => {
+const navigationLinks = document.querySelectorAll(".nav-links a");
+
+navigationLinks.forEach((link) => {
 
     link.addEventListener("click", () => {
 
-        document.querySelectorAll('.nav-links a').forEach((navLink) => {
+        navigationLinks.forEach((navLink) => {
+
             navLink.classList.remove("active");
+
         });
 
         link.classList.add("active");
